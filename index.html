@@ -156,7 +156,7 @@ de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschl
 const KEY='orchard-crate-1';
 let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
 // ---- self-update: looks for a newer version on return, loads it only when a level starts
-const VERSION='420108aef3';let newer=false,looked=0;
+const VERSION='da7db92535';let newer=false,looked=0;
 async function look(){
   if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
   try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
@@ -804,6 +804,21 @@ QUIZ[2].push(...QUIZ.pop());
 // newer topics (Germany, Israel, celebrities): added per level, and picked first about half the time
 const NEW=new Set();
 [[
+['In welcher Stadt spielt die RTL-Serie „Alles was zählt“?','Essen','Köln','Berlin','Dortmund'],
+['Welcher Sport stand bei „Alles was zählt“ am Anfang im Mittelpunkt?','Eiskunstlauf','Turnen','Reiten','Tennis'],
+['Welcher Familie gehört das Sportzentrum in „Alles was zählt“?','Steinkamp','Weigel','Gerner','Seefeld'],
+['Welcher ist der längste Fluss Europas?','Wolga','Donau','Rhein','Dnepr'],
+['Welches dieser Länder grenzt nicht an Deutschland?','Italien','Belgien','Dänemark','Tschechien'],
+['Welches Gewässer trennt England und Frankreich?','Ärmelkanal','Skagerrak','Irische See','Bosporus'],
+['Zu welchem Land gehört die Insel Madeira?','Portugal','Spanien','Italien','Frankreich'],
+['An welchem See liegen Lindau, Bregenz und Konstanz?','Bodensee','Chiemsee','Genfer See','Gardasee'],
+['Hauptstadt von Österreich','WIEN','GRAZ','LINZ','BERN',true],
+['In welcher Stadt wurde Jesus der Bibel nach geboren?','Bethlehem','Nazareth','Jerusalem','Jericho'],
+['Wie viele Gebote brachte Mose vom Berg Sinai mit?','10','7','12','5'],
+['Wer verriet Jesus für 30 Silberlinge?','Judas Iskariot','Petrus','Thomas','Pontius Pilatus'],
+['Wie heißt das jüdische Lichterfest?','Chanukka','Pessach','Purim','Jom Kippur'],
+['Wie heißt der Fastenmonat der Muslime?','Ramadan','Muharram','Schawwal','Radschab'],
+['Erste Frau der Bibel','EVA','LEA','RUT','ADA',true],
 ['Welches ist das flächenmäßig größte Bundesland?','Bayern','Niedersachsen','Baden-Württemberg','Nordrhein-Westfalen'],
 ['Auf welcher Insel steht der Kreidefelsen Königsstuhl?','Rügen','Usedom','Sylt','Fehmarn'],
 ['In welcher Stadt wurde 2005 die wiederaufgebaute Frauenkirche geweiht?','Dresden','Leipzig','Erfurt','Magdeburg'],
@@ -818,6 +833,19 @@ const NEW=new Set();
 ['In welchem Jahr wurde der Staat Israel gegründet?','1948','1939','1956','1967'],
 ['Hebräischer Friedensgruß','SCHALOM','HOSANNA','NAMASTE','TSCHUES',true]
 ],[
+['Wer wurde in „Alles was zählt“ als Simone Steinkamp bekannt?','Tatjana Clasing','Kaja Schmidt-Tychsen','Ulrike Frank','Tanja Szewczenko'],
+['Welche Eiskunstläuferin spielte in „Alles was zählt“ die Diana Sommer?','Tanja Szewczenko','Katarina Witt','Marina Kielmann','Anett Pötzsch'],
+['In welchem Jahr startete „Alles was zählt“ bei RTL?','2006','1992','1999','2012'],
+['Welcher ist der höchste Berg Afrikas?','Kilimandscharo','Mount Kenia','Toubkal','Tafelberg'],
+['Welcher Kanal verbindet das Mittelmeer mit dem Roten Meer?','Sueskanal','Panamakanal','Kanal von Korinth','Nord-Ostsee-Kanal'],
+['Welcher ist der wasserreichste Fluss der Erde?','Amazonas','Nil','Kongo','Mississippi'],
+['Welcher ist der höchste Berg Österreichs?','Großglockner','Wildspitze','Großvenediger','Dachstein'],
+['Wie viele Nachbarländer hat Deutschland?','9','7','8','10'],
+['Fluss durch Rom','TIBER','RHONE','LOIRE','DUERO',true],
+['Hauptstadt Portugals','LISSABON','BRUESSEL','HELSINKI','WARSCHAU',true],
+['Welcher Prophet wurde von einem großen Fisch verschluckt?','Jona','Elija','Daniel','Jeremia'],
+['Wie heißt das erste Buch Mose noch?','Genesis','Exodus','Levitikus','Numeri'],
+['Woran erinnert das jüdische Pessachfest?','Auszug aus Ägypten','Zerstörung des Tempels','Empfang der Zehn Gebote','Sintflut'],
 ['Wer war der erste Bundespräsident?','Theodor Heuss','Heinrich Lübke','Gustav Heinemann','Walter Scheel'],
 ['Welcher ist der größte See, der ganz in Deutschland liegt?','Müritz','Chiemsee','Starnberger See','Schweriner See'],
 ['Wer schrieb den Text des Deutschlandlieds?','Hoffmann von Fallersleben','Joseph Haydn','Heinrich Heine','Ernst Moritz Arndt'],
@@ -834,13 +862,9 @@ const NEW=new Set();
 ['Wie heißt die antike Felsenfestung über dem Toten Meer?','Masada','Caesarea','Akkon','Megiddo'],
 ['Israelische Hafenstadt am Roten Meer','EILAT','HAIFA','JAFFA','AKABA',true],
 ['Gemeinschaftssiedlung in Israel','KIBBUZ','TEMPEL','KLAUSE','OBLAST',true],
-['Wer wurde in „Gute Zeiten, schlechte Zeiten“ als Jo Gerner bekannt?','Wolfgang Bahro','Daniel Fehlow','Felix von Jascheroff','Clemens Löhr'],
 ['Wer moderierte bei RTL die „Traumhochzeit“?','Linda de Mol','Birgit Schrowange','Ulla Kock am Brink','Barbara Eligmann'],
 ['Wer moderierte viele Jahre „Der Preis ist heiß“ bei RTL?','Harry Wijnvoord','Werner Schulze-Erdel','Rudi Carrell','Björn-Hergen Schimpf'],
 ['In welchem Jahr startete „Wer wird Millionär?“ bei RTL?','1999','1995','2002','2005'],
-['Wer spielte Semir Gerkhan in „Alarm für Cobra 11“?','Erdoğan Atalay','René Steinke','Mark Keller','Tom Beck'],
-['Welche Komikerin spielte die Hauptrolle in „Ritas Welt“?','Gaby Köster','Anke Engelke','Hella von Sinnen','Cordula Stratmann'],
-['Wer spielte Professor Brinkmann in der „Schwarzwaldklinik“?','Klausjürgen Wussow','Siegfried Rauch','Günter Strack','Sascha Hehn'],
 ['Welcher Schauspieler ist der Vater von Angelina Jolie?','Jon Voight','Dustin Hoffman','Burt Reynolds','James Caan'],
 ['Welcher Regisseur ist der Onkel von Nicolas Cage?','Francis Ford Coppola','Martin Scorsese','Steven Spielberg','George Lucas'],
 ['Welcher Schauspieler ist der Vater von Emilio Estevez?','Martin Sheen','Harvey Keitel','Robert Duvall','Jack Nicholson'],
@@ -849,6 +873,10 @@ const NEW=new Set();
 ['Wer ist die Mutter von Dakota Johnson?','Melanie Griffith','Kim Basinger','Meg Ryan','Goldie Hawn'],
 ['Wen heiratete Kronprinzessin Victoria von Schweden?','Daniel Westling','Christopher O’Neill','Ari Behn','Claus von Amsberg']
 ],[
+['Wer spielte in „Alles was zählt“ fast 20 Jahre lang Richard Steinkamp?','Silvan-Pierre Leirich','Wolfgang Bahro','Lars Steinhöfel','Clemens Löhr'],
+['Welches ist das größte Binnenland der Erde?','Kasachstan','Mongolei','Tschad','Bolivien'],
+['Wie heißt der südlichste Punkt Afrikas?','Kap Agulhas','Kap der Guten Hoffnung','Kap Hoorn','Kap Verde'],
+['Welcher Evangelist wird mit einem Löwen dargestellt?','Markus','Matthäus','Lukas','Johannes'],
 ['Wer war der letzte Ministerpräsident der DDR?','Lothar de Maizière','Hans Modrow','Egon Krenz','Willi Stoph'],
 ['In welchen Städten wurde der Westfälische Friede geschlossen?','Münster und Osnabrück','Köln und Aachen','Augsburg und Ulm','Bremen und Verden'],
 ['Wer baute das Alte Museum in Berlin?','Karl Friedrich Schinkel','Carl Gotthard Langhans','Friedrich August Stüler','Gottfried Semper'],
@@ -858,7 +886,6 @@ const NEW=new Set();
 ['Wer moderierte 25 Jahre lang das RTL-Magazin „Extra“?','Birgit Schrowange','Barbara Eligmann','Katja Burkard','Frauke Ludowig'],
 ['Wer moderierte bei RTL „Die 100.000 Mark Show“?','Ulla Kock am Brink','Linda de Mol','Margarethe Schreinemakers','Sonja Zietlow'],
 ['Wer moderierte bei RTL das „Familien-Duell“?','Werner Schulze-Erdel','Harry Wijnvoord','Jörg Draeger','Frederic Meisner'],
-['Wer spielte die Hauptrolle in der RTL-Serie „Der Clown“?','Sven Martinek','Hardy Krüger jr.','Ralf Bauer','Erdoğan Atalay'],
 ['Welche Schauspielerin war die Mutter von Anna Maria Mühe?','Jenny Gröllmann','Susanne Lothar','Corinna Harfouch','Katrin Sass'],
 ['Welche Schauspielerin heiratete Jan Josef Liefers?','Anna Loos','Alexandra Neldel','Christine Urspruch','Nora Tschirner'],
 ['Welcher Krimistar war der Patenonkel von Jennifer Aniston?','Telly Savalas','Peter Falk','Karl Malden','Raymond Burr'],
