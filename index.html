@@ -154,6 +154,13 @@ const T={
 de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschlagen',bomb:'Bombe machen',mix:'Feld mischen',paused:'Saftrausch',how:'Bringe drei oder mehr in eine Reihe. Vier oder fünf ergeben explosive Früchte: Tausche zwei davon miteinander und es knallt richtig. Große Kombinationen laden den Saftrausch auf.',streak:'Siegesserie',gift:'Tagesgeschenk!',giftp:'Neue Helfer und volle Herzen. Jeden Tag gibt es ein neues.',take:'Nehmen',total:'Gesamtpunkte',bonus:'Bonusfrage',skip:'Überspringen, nächstes Level',pickq:'Wie mutig bist du?',pickp:'Je schwerer die Frage, desto mehr Punkte.',lv:['Leicht','Mittel','Schwer'],pts:'Punkte',right:'Richtig!',wrong:'Diesmal nicht',ans:'Die Antwort ist',mOn:'Musik: an',mOff:'Musik: aus',go:'Weiterspielen',levels:'Level auswählen',again:'Level neu starten',sOn:'Ton: an',sOff:'Ton: aus',rOn:'Zuglimit: aus',rOff:'Zuglimit: an',win:'Geschafft!',next:'Nächstes Level',out:'Keine Züge mehr',outp:'Das kostet ein Leben. Versuch es noch einmal!',retry:'Noch einmal',lose:'kostet ein Leben',none:'Keine Leben mehr',nonep:'Nächstes Leben in',ready:'Ein Leben ist zurück!',lives:'Leben',back:'Zurück',cheer:['Saftig!','Köstlich!','Explosiv!','Unglaublich!'],mixed:'Neu gemischt!'}};
 const KEY='orchard-crate-1';
 let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
+// ---- self-update: looks for a newer version on return, loads it only when a level starts
+const VERSION='0ff0cbc194';let newer=false,looked=0;
+async function look(){
+  if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
+  try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
+}
+document.addEventListener('visibilitychange',look);setInterval(look,900000);setTimeout(look,8000);
 let g=[],frost=[],L,level=1,moves=0,used=0,goals=[],score=0,rush=0,busy=false,sel=null,picking='',hintT,ac;
 const t=k=>T[P.lang][k];
 const RUSH=70,FULL=5,EVERY=10*60000;
@@ -335,6 +342,7 @@ function fresh(){
 }
 function begin(n){
   refill();if(!P.lives&&!P.relax){level=n;P.run=null;save(false);return noLives()}
+  if(newer){P.run=null;save(false);sessionStorage.setItem('go',n);location.reload();return}
   level=n;L=def(n);moves=L.moves;used=score=rush=0;goals=L.G.map(q=>({...q}));frost=Array(64).fill(0);L.F.forEach((i,j)=>{frost[i]=n>6&&j<4?2:1});{const o=goals.find(q=>q.k==='ice');if(o)o.n=frost.reduce((a,b)=>a+b,0)}
   picking='';sel=null;busy=false;fresh();gift(Math.min(P.relax?0:P.streak,3));drawFrost();hud();save();close();cheer(t('level')+' '+n);tip();
 }
@@ -899,7 +907,7 @@ function fit(){
 $('cells').innerHTML=Array.from({length:64},(_,i)=>{const r=Math.floor(i/N),c=i%N;return`<div class="c${(r+c)%2?' o':''}" style="left:calc(var(--s)*${c});top:calc(var(--s)*${r})"></div>`}).join('');
 function boot(d){
   try{const s=d?.P||JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lang:'de'}}catch{}
-  P.seen=P.seen.map(x=>x.replace(/^\d-/,''));if(P.run)resume(P.run);else begin(P.max);daily();recover();setTimeout(greet,1300);
+  P.seen=P.seen.map(x=>x.replace(/^\d-/,''));const go=+sessionStorage.getItem('go');sessionStorage.removeItem('go');if(P.run)resume(P.run);else begin(go||P.max);daily();recover();setTimeout(greet,1300);
 
   setInterval(drawLives,1000);
   fit();const ro=new ResizeObserver(fit);ro.observe($('info'));addEventListener('resize',fit);document.fonts?.ready.then(fit);
