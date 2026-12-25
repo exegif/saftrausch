@@ -155,7 +155,7 @@ de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschl
 const KEY='orchard-crate-1';
 let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
 // ---- self-update: looks for a newer version on return, loads it only when a level starts
-const VERSION='0ff0cbc194';let newer=false,looked=0;
+const VERSION='fea38c0429';let newer=false,looked=0;
 async function look(){
   if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
   try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
@@ -666,7 +666,6 @@ const PTS=[1000,2500,5000],QUIZ=[[
 ['Which composer wrote The Four Seasons?','Welcher Komponist schrieb „Die vier Jahreszeiten“?','Antonio Vivaldi','Giuseppe Verdi','Georg Friedrich Händel','Johann Strauss'],
 ['What is the smallest bone in the human body?','Welcher ist der kleinste Knochen im menschlichen Körper?','Stirrup (ear)|Steigbügel (Ohr)','Hammer (ear)|Hammer (Ohr)','Kneecap|Kniescheibe','Little toe|Kleiner Zeh'],
 ['Which country has the most natural lakes?','Welches Land hat die meisten natürlichen Seen?','Canada|Kanada','Finland|Finnland','Russia|Russland','Brazil|Brasilien'],
-['Which philosopher was the teacher of Alexander the Great?','Welcher Philosoph war der Lehrer Alexanders des Großen?','Aristotle|Aristoteles','Plato|Platon','Socrates|Sokrates','Epicurus|Epikur'],
 ['Which painter cut off part of his own ear and lived in Arles?','Welcher Maler schnitt sich in Arles einen Teil des Ohrs ab?','Vincent van Gogh','Paul Gauguin','Edvard Munch','Henri Matisse'],
 ['What is the capital of New Zealand?','Was ist die Hauptstadt von Neuseeland?','Wellington','Auckland','Christchurch','Queenstown'],
 ['Which planet spins in the opposite direction to most others and is the hottest?','Welcher Planet dreht sich andersherum als die meisten und ist der heißeste?','Venus','Mercury|Merkur','Mars','Saturn'],
@@ -713,14 +712,12 @@ const PTS=[1000,2500,5000],QUIZ=[[
 ['Stadt mit schiefem Turm','PISA','BARI','COMO','LODI']
 ],[
 ['Gattin des Osiris','ISIS','MAAT','HERA','JUNO'],
-['Muse der Liebesdichtung','ERATO','IRENE','NIOBE','CIRCE'],
 ['Nordische Schicksalsgöttin','NORNE','FURIE','PARZE','TROLL'],
 ['Hauptstadt von Samoa','APIA','SUVA','LIMA','MALE'],
 ['Längster Fluss Frankreichs','LOIRE','RHONE','SAONE','MARNE'],
 ['Oper von Verdi','AIDA','LULU','ZAZA','HAIR'],
 ['Altes Längenmaß','ELLE','UNZE','GROS','FASS'],
 ['Letzter griechischer Buchstabe','OMEGA','SIGMA','KAPPA','THETA'],
-['Königin von Karthago','DIDO','HERO','LEDA','NIKE'],
 ['Trockenes Flusstal in der Wüste','WADI','OASE','SOUK','RIFF'],
 ['Autor von „Der Name der Rose“','ECO','POE','LEM','MAY'],
 ['500 Blatt Papier','RIES','BUCH','HEFT','PACK'],
@@ -753,9 +750,6 @@ QUIZ.push([
 ['Welche dieser deutschen Universitäten ist die älteste?','Heidelberg','Leipzig','Köln','Tübingen'],
 ['Auf welcher Insel starb Napoleon?','St. Helena','Elba','Korsika','Malta'],
 ['Wer erhielt 1929 den Nobelpreis für Literatur?','Thomas Mann','Hermann Hesse','Gerhart Hauptmann','Heinrich Böll'],
-['Muse der Geschichtsschreibung','KLIO','LETO','GAIA','HEBE',true],
-['Unterweltfluss des Vergessens','LETHE','HADES','KREON','CHAOS',true],
-['Mutter des Apollon','LETO','HERA','GAIA','RHEA',true],
 ['Halbrunder Abschluss des Kirchenchors','APSIS','ALTAR','GRUFT','STOLA',true],
 ['Monatsmitte im alten Rom','IDEN','AERA','OMEN','EDIL',true],
 ['Altpersischer Statthalter','SATRAP','SULTAN','EUNUCH','ARCHON',true],
@@ -764,8 +758,6 @@ QUIZ.push([
 ['Roman von Zola','NANA','EMMA','EFFI','PNIN',true],
 ['Größte Insel Estlands (deutscher Name)','OESEL','ALAND','SAMOS','KRETA',true],
 ['Hauptort des Kantons Uri','ALTDORF','HERISAU','LIESTAL','LOCARNO',true],
-['Griechische Göttin der Zwietracht','ERIS','NIKE','HEBE','IRIS',true],
-['Griechischer Herr der Winde','AEOLUS','URANUS','HELIOS','KRONOS',true],
 ['Japanisches Gedicht mit 17 Silben','HAIKU','TANKA','KANJI','MANGA',true],
 ['Währung in Vietnam','DONG','BAHT','KYAT','RIEL',true],
 ['Hauptstadt von Eritrea','ASMARA','HARARE','LUSAKA','KIGALI',true],
@@ -795,25 +787,68 @@ QUIZ.push([
 ['Nach wem ist die SI-Einheit der magnetischen Flussdichte benannt?','Nikola Tesla','Wilhelm Weber','Michael Faraday','Alessandro Volta'],
 ['Welcher Planet wurde 1846 mithilfe von Berechnungen entdeckt?','Neptun','Uranus','Saturn','Merkur'],
 ['Meeresriese der nordischen Sage','AEGIR','BALDR','THRYM','MIMIR',true],
-['Schwester der Antigone','ISMENE','SEMELE','HEKABE','HELENA',true],
-['Geliebter der Hero','LEANDER','ORPHEUS','PERSEUS','THESEUS',true],
 ['Priesterin bei Bellini','NORMA','AMINA','TOSCA','GILDA',true],
 ['Ägyptische Himmelsgöttin','NUT','GEB','SET','BES',true],
 ['Stadtgott von Babylon','MARDUK','TAMMUZ','NERGAL','TIAMAT',true],
-['Römische Göttin der Morgenröte','AURORA','POMONA','TELLUS','SELENE',true],
-['Griechische Göttin der Morgenröte','EOS','ATE','NYX','PAN',true],
 ['Hauptstadt von Togo','LOME','DOHA','APIA','SUVA',true],
 ['Fluss durch Bern','AARE','THUR','EMME','SAVE',true],
 ['Fluss durch Sankt Petersburg','NEWA','LENA','KAMA','URAL',true],
-['Trojanischer Ahnherr der Römer','AENEAS','HEKTOR','NESTOR','PELEUS',true],
 ['Islamischer Rechtsgelehrter','MUFTI','WESIR','FAKIR','KALIF',true],
 ['Altisländische Liedersammlung','EDDA','RUNE','OPUS','ODEN',true],
 ['Titelheldin bei Ibsen','NORA','LULU','EMMA','EFFI',true],
-['Tragödie von Euripides','MEDEA','FAUST','NORMA','IRENE',true],
 ['Währung in Albanien','LEK','LEU','LEW','SOM',true],
 ['Währung in Georgien','LARI','DRAM','LIRA','RIAL',true]
 ].map(x=>[x[0],...x]));
 QUIZ[2].push(...QUIZ.pop());
+// newer topics (Germany, Israel, celebrities): added per level, and picked first about half the time
+const NEW=new Set();
+[[
+['Welches ist das flächenmäßig größte Bundesland?','Bayern','Niedersachsen','Baden-Württemberg','Nordrhein-Westfalen'],
+['Auf welcher Insel steht der Kreidefelsen Königsstuhl?','Rügen','Usedom','Sylt','Fehmarn'],
+['In welcher Stadt wurde 2005 die wiederaufgebaute Frauenkirche geweiht?','Dresden','Leipzig','Erfurt','Magdeburg'],
+['Wer war der erste Bundeskanzler der Bundesrepublik?','Konrad Adenauer','Ludwig Erhard','Theodor Heuss','Willy Brandt'],
+['In welchem Jahr wurde die Berliner Mauer gebaut?','1961','1949','1953','1968'],
+['Fluss durch Dresden','ELBE','ODER','MAIN','ISAR',true],
+['Größte deutsche Nordseeinsel','SYLT','POEL','ELBA','GOZO',true],
+['Fluss durch Berlin-Mitte','SPREE','WESER','PEENE','SAALE',true],
+['Hauptstadt von Thüringen','ERFURT','WEIMAR','KASSEL','DESSAU',true],
+['An welchem Meer liegt Tel Aviv?','Mittelmeer','Rotes Meer','Totes Meer','Schwarzes Meer'],
+['Wie heißt die Währung in Israel?','Schekel','Dinar','Pfund','Lira'],
+['In welchem Jahr wurde der Staat Israel gegründet?','1948','1939','1956','1967'],
+['Hebräischer Friedensgruß','SCHALOM','HOSANNA','NAMASTE','TSCHUES',true]
+],[
+['Wer war der erste Bundespräsident?','Theodor Heuss','Heinrich Lübke','Gustav Heinemann','Walter Scheel'],
+['Welcher ist der größte See, der ganz in Deutschland liegt?','Müritz','Chiemsee','Starnberger See','Schweriner See'],
+['Wer schrieb den Text des Deutschlandlieds?','Hoffmann von Fallersleben','Joseph Haydn','Heinrich Heine','Ernst Moritz Arndt'],
+['In welcher Stadt wurde Goethe geboren?','Frankfurt am Main','Weimar','Leipzig','Wetzlar'],
+['Aus welchen beiden Flüssen entsteht die Weser?','Werra und Fulda','Aller und Leine','Saale und Unstrut','Brigach und Breg'],
+['Welche Stadt hieß von 1953 bis 1990 Karl-Marx-Stadt?','Chemnitz','Zwickau','Halle','Eisenhüttenstadt'],
+['Wer entwarf die gläserne Kuppel des Reichstags?','Norman Foster','Daniel Libeskind','Renzo Piano','I. M. Pei'],
+['Fluss durch Heidelberg','NECKAR','KOCHER','TAUBER','NEISSE',true],
+['Hauptstadt von Schleswig-Holstein','KIEL','JENA','GERA','BONN',true],
+['Fluss durch Weimar','ILM','INN','ALZ','AHR',true],
+['Wie heißt das israelische Parlament?','Knesset','Sejm','Folketing','Madschlis'],
+['Wer war der erste Ministerpräsident Israels?','David Ben-Gurion','Golda Meir','Chaim Weizmann','Menachem Begin'],
+['In welcher Stadt liegen die berühmten Terrassengärten der Bahai?','Haifa','Tiberias','Eilat','Aschdod'],
+['Wie heißt die antike Felsenfestung über dem Toten Meer?','Masada','Caesarea','Akkon','Megiddo'],
+['Israelische Hafenstadt am Roten Meer','EILAT','HAIFA','JAFFA','AKABA',true],
+['Gemeinschaftssiedlung in Israel','KIBBUZ','TEMPEL','KLAUSE','OBLAST',true],
+['Wer war die Mutter von Isabella Rossellini?','Ingrid Bergman','Sophia Loren','Gina Lollobrigida','Anna Magnani'],
+['Wer war die Mutter von Liza Minnelli?','Judy Garland','Doris Day','Ginger Rogers','Rita Hayworth'],
+['Wer ist die Mutter von Dakota Johnson?','Melanie Griffith','Kim Basinger','Meg Ryan','Goldie Hawn'],
+['Wen heiratete Kronprinzessin Victoria von Schweden?','Daniel Westling','Christopher O’Neill','Ari Behn','Claus von Amsberg']
+],[
+['Wer war der letzte Ministerpräsident der DDR?','Lothar de Maizière','Hans Modrow','Egon Krenz','Willi Stoph'],
+['In welchen Städten wurde der Westfälische Friede geschlossen?','Münster und Osnabrück','Köln und Aachen','Augsburg und Ulm','Bremen und Verden'],
+['Wer baute das Alte Museum in Berlin?','Karl Friedrich Schinkel','Carl Gotthard Langhans','Friedrich August Stüler','Gottfried Semper'],
+['Fluss durch Jena','SAALE','MULDE','SPREE','WERRA',true],
+['Welcher Schauspieler war der Vater von Romy Schneider?','Wolf Albach-Retty','Willy Fritsch','Hans Albers','Karlheinz Böhm'],
+['Wer war die Mutter von Götz George?','Berta Drews','Marianne Hoppe','Käthe Dorsch','Brigitte Horney'],
+['Welcher Schauspieler war der Stiefvater von Ben und Meret Becker?','Otto Sander','Bruno Ganz','Manfred Krug','Ulrich Mühe'],
+['Wer war die Mutter von Carrie Fisher (Prinzessin Leia)?','Debbie Reynolds','Elizabeth Taylor','Shirley MacLaine','Natalie Wood'],
+['Wer war die Mutter von Jamie Lee Curtis?','Janet Leigh','Kim Novak','Tippi Hedren','Lauren Bacall'],
+['Wie heißt der älteste Sohn von Caroline von Monaco?','Andrea Casiraghi','Pierre Casiraghi','Louis Ducruet','Jacques Grimaldi']
+]].forEach((Q,d)=>Q.forEach(x=>{NEW.add(x[0]);QUIZ[d].push([x[0],...x])}));
 const boxes=(w,on)=>`<div class="xw" aria-label="${w.length} Buchstaben">${[...w].map((l,i)=>`<span style="animation-delay:${i*.09}s" class="${on?'in':''}">${on?l:''}</span>`).join('')}</div>`;
 let quiz=null;
 const say=x=>{const a=x.split('|');return P.lang==='de'&&a[1]||a[0]};
@@ -821,7 +856,7 @@ function askLevel(){show(`<h2>${t('pickq')}</h2><p>${t('pickp')}</p><div class="
 function ask(d){
   let free=QUIZ[d].map((_,i)=>i).filter(i=>!P.seen.includes(QUIZ[d][i][1]));
   if(!free.length){P.seen=P.seen.filter(x=>!QUIZ[d].some(q=>q[1]===x));free=QUIZ[d].map((_,i)=>i)}
-  const xw=free.filter(i=>QUIZ[d][i][6]);if(xw.length&&Math.random()<.7)free=xw;
+  const nw=free.filter(i=>NEW.has(QUIZ[d][i][1])),xw=free.filter(i=>QUIZ[d][i][6]);if(nw.length&&Math.random()<.5)free=nw;else if(xw.length&&Math.random()<.6)free=xw;
   const i=free[rnd(free.length)],e=QUIZ[d][i],o=[2,3,4,5];for(let j=3;j>0;j--){const k=rnd(j+1);[o[j],o[k]]=[o[k],o[j]]}
   P.seen.push(e[1]);save(false);quiz={d,e,o};
   show(`<p>${t('lv')[d]} · ${PTS[d].toLocaleString(P.lang)} ${t('pts')}</p><p class="q">${P.lang==='de'?e[1]:e[0]}${e[6]?' ('+e[2].length+')':''}</p>${e[6]?boxes(e[2]):''}<div class="btns">${o.map(k=>`<button class="opt" data-o="${k}">${say(e[k])}</button>`).join('')}</div>`);
