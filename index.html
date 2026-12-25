@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Saftrausch</title>
 <meta name="claude:search" content="A lively match-3 fruit puzzle game in German with a general-knowledge bonus question after each level. Swap neighbouring fruit to line up three or more, set off beams, bombs and rainbow lightning, and charge the Saftrausch meter. Glossy fruit against a tropical sunset, with music, lives that refill with time, win streaks and a level map. Similar in genre to candy-matching and jewel-matching games.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#5a1150"><meta name="robots" content="noindex">
 <style>
@@ -13,7 +13,8 @@
 <style>
 :root{color-scheme:dark;--s:44px;--gold:#ffc933;--pink:#f0246e;--deep:#2c0a3a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
+#flies{position:fixed;inset:0;overflow:hidden;contain:strict;pointer-events:none}
 body{margin:0;overflow:hidden;background:#5a1150;color:#fff;font:800 17px/1.35 Nunito,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
 h1,h2,b,.main,#moves,#cheer,#score{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400}
 #scene,#fx{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none;z-index:5}
@@ -155,7 +156,7 @@ de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschl
 const KEY='orchard-crate-1';
 let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
 // ---- self-update: looks for a newer version on return, loads it only when a level starts
-const VERSION='fea38c0429';let newer=false,looked=0;
+const VERSION='420108aef3';let newer=false,looked=0;
 async function look(){
   if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
   try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
@@ -833,6 +834,16 @@ const NEW=new Set();
 ['Wie heißt die antike Felsenfestung über dem Toten Meer?','Masada','Caesarea','Akkon','Megiddo'],
 ['Israelische Hafenstadt am Roten Meer','EILAT','HAIFA','JAFFA','AKABA',true],
 ['Gemeinschaftssiedlung in Israel','KIBBUZ','TEMPEL','KLAUSE','OBLAST',true],
+['Wer wurde in „Gute Zeiten, schlechte Zeiten“ als Jo Gerner bekannt?','Wolfgang Bahro','Daniel Fehlow','Felix von Jascheroff','Clemens Löhr'],
+['Wer moderierte bei RTL die „Traumhochzeit“?','Linda de Mol','Birgit Schrowange','Ulla Kock am Brink','Barbara Eligmann'],
+['Wer moderierte viele Jahre „Der Preis ist heiß“ bei RTL?','Harry Wijnvoord','Werner Schulze-Erdel','Rudi Carrell','Björn-Hergen Schimpf'],
+['In welchem Jahr startete „Wer wird Millionär?“ bei RTL?','1999','1995','2002','2005'],
+['Wer spielte Semir Gerkhan in „Alarm für Cobra 11“?','Erdoğan Atalay','René Steinke','Mark Keller','Tom Beck'],
+['Welche Komikerin spielte die Hauptrolle in „Ritas Welt“?','Gaby Köster','Anke Engelke','Hella von Sinnen','Cordula Stratmann'],
+['Wer spielte Professor Brinkmann in der „Schwarzwaldklinik“?','Klausjürgen Wussow','Siegfried Rauch','Günter Strack','Sascha Hehn'],
+['Welcher Schauspieler ist der Vater von Angelina Jolie?','Jon Voight','Dustin Hoffman','Burt Reynolds','James Caan'],
+['Welcher Regisseur ist der Onkel von Nicolas Cage?','Francis Ford Coppola','Martin Scorsese','Steven Spielberg','George Lucas'],
+['Welcher Schauspieler ist der Vater von Emilio Estevez?','Martin Sheen','Harvey Keitel','Robert Duvall','Jack Nicholson'],
 ['Wer war die Mutter von Isabella Rossellini?','Ingrid Bergman','Sophia Loren','Gina Lollobrigida','Anna Magnani'],
 ['Wer war die Mutter von Liza Minnelli?','Judy Garland','Doris Day','Ginger Rogers','Rita Hayworth'],
 ['Wer ist die Mutter von Dakota Johnson?','Melanie Griffith','Kim Basinger','Meg Ryan','Goldie Hawn'],
@@ -843,6 +854,15 @@ const NEW=new Set();
 ['Wer baute das Alte Museum in Berlin?','Karl Friedrich Schinkel','Carl Gotthard Langhans','Friedrich August Stüler','Gottfried Semper'],
 ['Fluss durch Jena','SAALE','MULDE','SPREE','WERRA',true],
 ['Welcher Schauspieler war der Vater von Romy Schneider?','Wolf Albach-Retty','Willy Fritsch','Hans Albers','Karlheinz Böhm'],
+['Wer gewann 2004 das allererste Dschungelcamp?','Costa Cordalis','Daniel Küblböck','Lisa Fitz','Desirée Nick'],
+['Wer moderierte 25 Jahre lang das RTL-Magazin „Extra“?','Birgit Schrowange','Barbara Eligmann','Katja Burkard','Frauke Ludowig'],
+['Wer moderierte bei RTL „Die 100.000 Mark Show“?','Ulla Kock am Brink','Linda de Mol','Margarethe Schreinemakers','Sonja Zietlow'],
+['Wer moderierte bei RTL das „Familien-Duell“?','Werner Schulze-Erdel','Harry Wijnvoord','Jörg Draeger','Frederic Meisner'],
+['Wer spielte die Hauptrolle in der RTL-Serie „Der Clown“?','Sven Martinek','Hardy Krüger jr.','Ralf Bauer','Erdoğan Atalay'],
+['Welche Schauspielerin war die Mutter von Anna Maria Mühe?','Jenny Gröllmann','Susanne Lothar','Corinna Harfouch','Katrin Sass'],
+['Welche Schauspielerin heiratete Jan Josef Liefers?','Anna Loos','Alexandra Neldel','Christine Urspruch','Nora Tschirner'],
+['Welcher Krimistar war der Patenonkel von Jennifer Aniston?','Telly Savalas','Peter Falk','Karl Malden','Raymond Burr'],
+['Welche Schauspielerin ist die Mutter von Gwyneth Paltrow?','Blythe Danner','Diane Keaton','Susan Sarandon','Jessica Lange'],
 ['Wer war die Mutter von Götz George?','Berta Drews','Marianne Hoppe','Käthe Dorsch','Brigitte Horney'],
 ['Welcher Schauspieler war der Stiefvater von Ben und Meret Becker?','Otto Sander','Bruno Ganz','Manfred Krug','Ulrich Mühe'],
 ['Wer war die Mutter von Carrie Fisher (Prinzessin Leia)?','Debbie Reynolds','Elizabeth Taylor','Shirley MacLaine','Natalie Wood'],
