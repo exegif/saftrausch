@@ -154,9 +154,9 @@ const N=8,$=i=>document.getElementById(i),wait=t=>new Promise(r=>setTimeout(r,t)
 const T={
 de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschlagen',bomb:'Bombe machen',mix:'Feld mischen',paused:'Saftrausch',how:'Bringe drei oder mehr in eine Reihe. Vier oder fünf ergeben explosive Früchte: Tausche zwei davon miteinander und es knallt richtig. Große Kombinationen laden den Saftrausch auf.',streak:'Siegesserie',gift:'Tagesgeschenk!',giftp:'Neue Helfer und volle Herzen. Jeden Tag gibt es ein neues.',take:'Nehmen',total:'Gesamtpunkte',bonus:'Bonusfrage',skip:'Überspringen, nächstes Level',pickq:'Wie mutig bist du?',pickp:'Je schwerer die Frage, desto mehr Punkte.',lv:['Leicht','Mittel','Schwer'],pts:'Punkte',right:'Richtig!',wrong:'Diesmal nicht',ans:'Die Antwort ist',mOn:'Musik: an',mOff:'Musik: aus',go:'Weiterspielen',levels:'Level auswählen',again:'Level neu starten',sOn:'Ton: an',sOff:'Ton: aus',rOn:'Zuglimit: aus',rOff:'Zuglimit: an',win:'Geschafft!',next:'Nächstes Level',out:'Keine Züge mehr',outp:'Das kostet ein Leben. Versuch es noch einmal!',retry:'Noch einmal',lose:'kostet ein Leben',none:'Keine Leben mehr',nonep:'Nächstes Leben in',ready:'Ein Leben ist zurück!',lives:'Leben',back:'Zurück',cheer:['Saftig!','Köstlich!','Explosiv!','Unglaublich!'],mixed:'Neu gemischt!'}};
 const KEY='orchard-crate-1';
-let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
+let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},ans:{},tally:[0,0,0,0,0,0],msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
 // ---- self-update: looks for a newer version on return, loads it only when a level starts
-const VERSION='9a7e609903';let newer=false,looked=0;
+const VERSION='2cec9e60da';let newer=false,looked=0;
 async function look(){
   if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
   try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
@@ -911,7 +911,7 @@ function ask(d){
   show(`<p>${t('lv')[d]} · ${PTS[d].toLocaleString(P.lang)} ${t('pts')}</p><p class="q">${P.lang==='de'?e[1]:e[0]}${e[6]?' ('+e[2].length+')':''}</p>${e[6]?boxes(e[2]):''}<div class="btns">${o.map(k=>`<button class="opt" data-o="${k}">${say(e[k])}</button>`).join('')}</div>`);
 }
 async function answer(b){
-  if(!quiz)return;const{d,e}=quiz,ok=b.dataset.o==='2';quiz=null;
+  if(!quiz)return;const{d,e}=quiz,ok=b.dataset.o==='2';quiz=null;P.ans[e[1]]=ok?1:0;P.tally[d*2+(ok?0:1)]++;save(false);
   $('card').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.o==='2')x.classList.add('good')});
   if(e[6])$('card').querySelector('.xw').outerHTML=boxes(e[2],true);
   if(ok){P.total+=PTS[d];save(false);sparkle(15);confetti(120);cheer('+'+PTS[d].toLocaleString(P.lang))}else{b.classList.add('miss');tone(196,.22);tone(165,.22,.16)}
@@ -922,7 +922,7 @@ async function answer(b){
 const CLOUD='https://saftrausch-default-rtdb.europe-west1.firebasedatabase.app/saves/',cloudOn=()=>location.hostname==='exegif.github.io'||!!globalThis.CLOUDTEST;
 const tag=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
 function saveCode(){
-  return btoa(JSON.stringify({v:1,m:P.max,s:Array.from({length:P.max},(_,i)=>P.stars[i+1]||0).join(''),t:P.total,r:P.streak,c:CAFE.filter(q=>q.id in P.cafe).map(q=>[q.id,P.cafe[q.id]]),i:[P.inv.pick,P.inv.bomb,P.inv.mix],l:P.msg,k:P.tips,q:P.seen.map(tag)}));
+  return btoa(JSON.stringify({v:1,m:P.max,s:Array.from({length:P.max},(_,i)=>P.stars[i+1]||0).join(''),t:P.total,r:P.streak,c:CAFE.filter(q=>q.id in P.cafe).map(q=>[q.id,P.cafe[q.id]]),i:[P.inv.pick,P.inv.bomb,P.inv.mix],l:P.msg,k:P.tips,q:P.seen.map(tag),a:P.seen.map(x=>P.ans[x]??'-').join(''),h:P.tally}));
 }
 function readCode(x){
   try{
@@ -930,8 +930,11 @@ function readCode(x){
     if(o.v!==1||!/^[0-3]+$/.test(o.s)||o.s.length!==n(o.m,1,9999))return null;
     const stars={};[...o.s].forEach((d,i)=>{if(+d)stars[i+1]=+d});
     const cafe={};for(const[id,c]of o.c)if(CAFE.some(q=>q.id===id))cafe[id]=n(c,0,2);
-    const list=a=>a.filter(Number.isInteger),old=new Set(o.q);
-    return{max:o.m,stars,cafe,total:n(o.t,0,1e12),streak:n(o.r,0,1e5),inv:{pick:n(o.i[0],0,1e5),bomb:n(o.i[1],0,1e5),mix:n(o.i[2],0,1e5)},msg:list(o.l),tips:list(o.k),seen:QUIZ.flat().map(q=>q[1]).filter(x=>old.has(tag(x)))};
+    const list=a=>a.filter(Number.isInteger),old=new Set(o.q),ans={};
+    // a: per seen question 1 right, 0 wrong, - unknown; h: right, wrong per difficulty
+    if(typeof o.a==='string')QUIZ.flat().forEach(q=>{const c=o.a[o.q.indexOf(tag(q[1]))];if(c==='0'||c==='1')ans[q[1]]=+c});
+    const tally=[0,1,2,3,4,5].map(i=>n(o.h?.[i]??0,0,1e6));
+    return{max:o.m,stars,cafe,ans,tally,total:n(o.t,0,1e12),streak:n(o.r,0,1e5),inv:{pick:n(o.i[0],0,1e5),bomb:n(o.i[1],0,1e5),mix:n(o.i[2],0,1e5)},msg:list(o.l),tips:list(o.k),seen:QUIZ.flat().map(q=>q[1]).filter(x=>old.has(tag(x)))};
   }catch{return null}
 }
 let sent='',cloudT=0,sending=false;
