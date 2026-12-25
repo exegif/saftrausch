@@ -364,7 +364,7 @@ async function spread(){
   if(honeyHit||goals.every(q=>!q.n))return;const o=goals.find(q=>q.k===10),H=[];each((r,c)=>g[r][c].k===10&&H.push(r*N+c));
   if(!o||!H.length||H.length>13)return;
   const T=[...new Set(H.flatMap(near))].filter(i=>get(i).k<6&&!get(i).s);if(!T.length)return;
-  const i=T[rnd(T.length)],p=get(i);p.k=10;paint(p);splash(i,10);o.n++;hud();await wait(200);if(!findMove()){mixBoard();await wait(300)}
+  const i=T[rnd(T.length)],p=get(i);p.k=10;paint(p);splash(i,10);o.n++;if(!rnd(3))mood('cool',line('honey'));hud();await wait(200);if(!findMove()){mixBoard();await wait(300)}
 }
 async function clear(start,born=[],inert=[],step=0,nut=false){
   const set=new Set(start),q=[...start];
@@ -396,7 +396,7 @@ async function clear(start,born=[],inert=[],step=0,nut=false){
 async function settle(at=[]){
   let step=0;
   for(;;){
-    const R=runs();if(!R.length){const D=drops();if(!D.length)break;await clear(D,[],[],step++,true);continue}
+    const R=runs();if(!R.length){const D=drops();if(!D.length)break;await clear(D,[],[],step++,true);mood('happy',line('nut'));continue}
     const groups=[];
     for(const q of R){let G={k:q.k,runs:[q],cells:new Set(q.cells)};for(let i=groups.length-1;i>=0;i--)if(q.cells.some(x=>groups[i].cells.has(x))){const o=groups.splice(i,1)[0];G.runs.push(...o.runs);o.cells.forEach(x=>G.cells.add(x))}groups.push(G)}
     const born=[],all=new Set();
@@ -409,7 +409,7 @@ async function settle(at=[]){
     await clear([...all],born,[],step++);at=[];
     if(step===2||step===4||step===6||step===8){cheer(t('cheer')[step/2-1]);mood('happy',step>3?line('good'):'');sparkle(4+step)}
   }
-  if(rush>=RUSH&&goals.some(q=>q.n)){rush=0;flash(.5);shake(12);boom(.7);sparkle(14);confetti(60);cheer('Saftrausch!');gift(3);hud();await wait(650)}
+  if(rush>=RUSH&&goals.some(q=>q.n)){rush=0;flash(.5);shake(12);boom(.7);sparkle(14);confetti(60);cheer('Saftrausch!');mood('shock',line('rush'));gift(3);hud();await wait(650)}
   if(!findMove()){cheer(t('mixed'));mixBoard();await wait(300)}
 }
 function cheer(x){const e=$('cheer');e.textContent=x;e.getAnimations().forEach(a=>a.cancel());e.animate([{opacity:0,transform:'scale(.2) rotate(-14deg)'},{opacity:1,transform:'scale(1.18) rotate(3deg)',offset:.22},{opacity:1,transform:'scale(1) rotate(-2deg)',offset:.75},{opacity:0,transform:'scale(1.5)'}],{duration:1050,easing:'ease-out'})}
@@ -422,8 +422,8 @@ async function swap(a,b){
   const x=get(b),y=get(a);
   if(combi(x,y)){used++;moves--;await combo(b,a,x,y);await settle()}
   else if(runs().length){used++;moves--;await settle([b,a])}
-  else{flip(a,b);layout();tone(165,.18);tone(131,.18,.09);await wait(240);busy=false;return idle()}
-  await spread();if(moves===5&&!P.relax)mood('hide',line('low'),3000);
+  else{flip(a,b);layout();tone(165,.18);tone(131,.18,.09);if(!rnd(4))mood('cool',line('bad'));await wait(240);busy=false;return idle()}
+  await spread();if(moves===5&&!P.relax)mood('hide',line('low'),3000);else if(!et&&!rnd(9))mood('cool',line('chat'),3800);
   busy=false;check();
 }
 async function combo(i,j,x,y){
@@ -453,7 +453,7 @@ async function check(){
     if(S.length){await wait(250);await clear(S,[],[],3);await settle()}
     const prize=['pick','bomb','mix'][rnd(3)];P.inv[prize]++;P.total+=score;save(false);hud();confetti();
     await wait(300);busy=false;
-    const M=LETTERS.find(m=>m[0]<=level&&!P.msg.includes(m[0])),win=()=>show(`<div class="stars">${[1,2,3].map(i=>`<svg viewBox="0 0 100 100" class="${i<=n?'on':''}" style="animation-delay:${i*.25}s" fill="${i<=n?'#ffc933':'#3a0f50'}"><use href="#star"/></svg>`).join('')}</div><h2>${score.toLocaleString(P.lang)}</h2><p>${t('win')}${P.streak>1?' '+t('streak')+' × '+P.streak:''}</p>${who('happy',line('win'))}<div class="loot"><span><svg><use href="#t-${prize}"/></svg>+1</span></div><div class="btns"><button class="main" data-a="quiz">${t('bonus')}</button><button data-a="cafe">Zum Café (★ ${avail()})</button><button data-a="next">${t('skip')}</button></div>`);
+    const M=LETTERS.find(m=>m[0]<=level&&!P.msg.includes(m[0])),win=()=>show(`<div class="stars">${[1,2,3].map(i=>`<svg viewBox="0 0 100 100" class="${i<=n?'on':''}" style="animation-delay:${i*.25}s" fill="${i<=n?'#ffc933':'#3a0f50'}"><use href="#star"/></svg>`).join('')}</div><h2>${score.toLocaleString(P.lang)}</h2><p>${t('win')}${P.streak>1?' '+t('streak')+' × '+P.streak:''}</p>${who('happy',line(P.streak>2&&rnd(2)?'streak':'win'))}<div class="loot"><span><svg><use href="#t-${prize}"/></svg>+1</span></div><div class="btns"><button class="main" data-a="quiz">${t('bonus')}</button><button data-a="cafe">Zum Café (★ ${avail()})</button><button data-a="next">${t('skip')}</button></div>`);
     if(M){P.msg.push(M[0]);save(false);act.letter=win;return show(`<h2>Post für dich!</h2><div class="letter">${M[1]}</div><div class="btns"><button class="main" data-a="letter">Weiter</button></div>`)}
     return win();
   }
@@ -466,7 +466,7 @@ async function check(){
   idle();
 }
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function daily(){if(P.gift===today())return;P.gift=today();P.lives=FULL;for(const k in P.inv)P.inv[k]++;hud();save(false);show(`<h2>${t('gift')}</h2><p>${t('giftp')}</p><div class="loot">${['pick','bomb','mix'].map(k=>`<span><svg><use href="#t-${k}"/></svg>+1</span>`).join('')}</div><div class="btns"><button class="main" data-a="gift">${t('take')}</button></div>`);confetti(80)}
+function daily(){if(P.gift===today())return;P.gift=today();P.lives=FULL;for(const k in P.inv)P.inv[k]++;hud();save(false);show(`<h2>${t('gift')}</h2><p>${t('giftp')}</p>${who('happy',line('gift'))}<div class="loot">${['pick','bomb','mix'].map(k=>`<span><svg><use href="#t-${k}"/></svg>+1</span>`).join('')}</div><div class="btns"><button class="main" data-a="gift">${t('take')}</button></div>`);confetti(80)}
 // ---- Elfi
 // Elfi: returns an SVG string. moods: cool (her usual look), happy, shock, hide, sleep
 const elfi=(()=>{
@@ -514,8 +514,29 @@ ${both(fur(72,116,14,15,6,9,L))}
 </g>
 ${m==='hide'?both(`<path d="M72 186Q56 140 79 104Q92 88 107 98Q115 112 107 132Q104 160 106 184Q90 202 72 186z" fill="${A}" stroke="${D}" stroke-width="2.500"/><ellipse cx="94" cy="101" rx="19" ry="15" fill="${L}" stroke="${D}" stroke-width="2"/><path d="M88 88v9M99 88v9" stroke="${D}" stroke-width="2.500" stroke-linecap="round"/>`):''}
 </svg>`})();
-const LINES={win:['Na ja. Ging so.','Das hätte ich im Schlaf gekonnt.','Miau! Und wo bleibt mein Fisch?','Ich bin beeindruckt. Ein bisschen.','Gut gemacht. Jetzt streicheln.','Schnurrr … also … nicht schlecht.'],lose:['Das zählt nicht. Ich habe geblinzelt.','Kopf hoch. Komm, noch mal.','Selbst mir ist mal ein Fisch entwischt.'],boom:['Miau!!','Hui, mein Fell!','Was war DAS denn?','Meine Ohren!'],good:['Weiter so!','Oho!','Mehr davon!'],low:['Ich kann nicht hinsehen …','Nur noch fünf Züge!','Jetzt gut überlegen!'],right:['Klug. Fast wie eine Katze.','Das wusste ich natürlich auch.','Miau! Respekt.'],wrong:['Miau. Das wusste ich auch nicht.','Egal. Fisch macht schlau.','Die Frage war auch gemein.'],pet:['Schnurrr …','Nicht am Bauch!','Hast du Fisch?','Ich beobachte dich.','Fünf Minuten streicheln, bitte.','Links hinterm Ohr. Ja, da.'],build:['Schick. Wo liegt mein Kissen?','Das ist jetzt meins.','Gefällt mir. Mach weiter.']};
-const line=k=>LINES[k][rnd(LINES[k].length)],who=(m,x)=>`<div class="who"><div>${elfi(m)}</div><q>${x}</q></div>`;
+const LINES={
+win:['Na ja. Ging so.','Das hätte ich im Schlaf gekonnt.','Miau! Und wo bleibt mein Fisch?','Ich bin beeindruckt. Ein bisschen.','Gut gemacht. Jetzt streicheln.','Schnurrr … also … nicht schlecht.','Ich habe innerlich gejubelt. Sehr innerlich.','Mit meiner Hilfe geht eben alles.','Das feiern wir. Mit Thunfisch.','Ich wusste es. Ich habe es nur nicht gesagt.','Fein. Noch eins, dann ist Schlafenszeit. Für mich.','Du hast heute einen Lauf. Ich hatte ein Nickerchen.','Sterne! Kann man die essen?','Elegant gelöst. Fast katzenhaft.','Gut. Und jetzt mach bitte die Terrassentür auf.'],
+streak:['Schon wieder gewonnen! Hast du etwa geübt?','Du bist nicht zu bremsen. Ich schon.','Siegesserie! Ich verlange doppelte Portion.','Langsam wirst du mir unheimlich.','So viele Siege. So wenig Leckerli.'],
+lose:['Das zählt nicht. Ich habe geblinzelt.','Kopf hoch. Komm, noch mal.','Selbst mir ist mal ein Fisch entwischt.','Das Obst war schuld. Ganz klar.','Ich habe nichts gesehen. Du auch nicht.','Einmal strecken, gähnen, neu anfangen.','Katzen haben neun Leben. Du hast fünf. Reicht auch.','Knapp daneben. Wie ich neulich beim Sprung aufs Regal.'],
+boom:['Miau!!','Hui, mein Fell!','Was war DAS denn?','Meine Ohren!','Ich war das nicht!','Vorsicht, hier sitzt eine Katze!','Jetzt bin ich wach.','Da ist Saft auf meinem Fell!','Mach das noch mal!'],
+good:['Weiter so!','Oho!','Mehr davon!','Das war geplant, oder?','Hübsch!','Schnurr!','Zack, zack, zack!','Na also!'],
+rush:['SAFTRAUSCH! Alle in Deckung!','Jetzt wird es klebrig!','Rette sich, wer Pfoten hat!','Endlich ist hier was los!'],
+low:['Ich kann nicht hinsehen …','Nur noch fünf Züge!','Jetzt gut überlegen!','Ganz ruhig. Einatmen. Ausatmen. Miau.','Sag mir, wenn es vorbei ist.','Jetzt zählt jede Pfote.'],
+bad:['Nein.','Das passt nicht. Glaub mir.','Netter Versuch.','Ich hätte das nicht gemacht.','Hm. Andere Seite vielleicht?','Drei gleiche. DREI.'],
+nut:['Plumps! Die Nuss ist unten.','Kokosnuss! Kann man die jagen?','Sie rollt! Darf ich hinterher?','Saubere Landung.'],
+honey:['Igitt, das klebt im Fell!','Der Honig kommt näher. Tu was!','Ich trete da nicht rein.','Bienen. Immer machen sie Arbeit.'],
+chat:['Ich tue nur so, als ob ich nicht zuschaue.','Links wäre auch hübsch gewesen.','Hast du eben Dose gesagt?','Ich habe da eine Idee. Sie heißt Fisch.','Die Birne schaut mich komisch an.','Wenn du fertig bist: Mein Napf ist halb leer.','Mir ist warm. Mir ist kalt. Mir ist warm.','Diese Blaubeere würde ich gern vom Tisch schubsen.','Lass dir Zeit. Ich habe heute nur noch acht Nickerchen.','Zitronen! Pfui.','Da war ein Vogel am Fenster. Ich habe alles im Griff.','Ich könnte helfen. Aber dann müsste ich aufstehen.','Pause? Mein Bauch wäre gerade frei. Nur gucken!','Beim Kreuzworträtsel sitze ich am liebsten genau auf der Zeitung.'],
+morning:['Guten Morgen! Erst ich, dann Kaffee, dann spielen.','Du bist schon wach? Ich bin es seit vier.','Morgen! Mein Frühstück war gestern.'],
+day:['Da bist du ja wieder!','Na, Lust auf ein Ründchen?','Ich habe dir den Platz warm gehalten.','Miau! Es geht los.'],
+evening:['Guten Abend! Decke, Tee, Katze. Alles da?','Endlich Feierabend. Ich hatte einen harten Tag auf dem Sofa.','Abends spielt es sich am besten.'],
+night:['Kannst du nicht schlafen? Ich auch nicht. Ich bin eine Katze.','Pst! So spät noch Obst?','Noch ein Level, dann ab ins Körbchen.'],
+gift:['Ich habe es selbst ausgesucht. Und nur ein bisschen angeknabbert.','Für dich! Den Karton behalte ich.','Ein Geschenk. Diesmal keine Maus.','Bitte schön. Ich nehme meins in Fisch.'],
+right:['Klug. Fast wie eine Katze.','Das wusste ich natürlich auch.','Miau! Respekt.','Du liest wohl heimlich im Lexikon?','Richtig! Ich hätte auch darauf getippt. Mit der Pfote.','Eins mit Sternchen!','Da staunt sogar der Goldfisch.','So viel Wissen in nur einem Menschen!'],
+wrong:['Miau. Das wusste ich auch nicht.','Egal. Fisch macht schlau.','Die Frage war auch gemein.','Dafür kannst du Dosen öffnen. Das zählt mehr.','Jetzt wissen wir es beide.','Wer denkt sich so etwas aus?','Ich hätte „Thunfisch“ gesagt.','Nicht schlimm. Nächstes Mal!'],
+pet:['Schnurrr …','Nicht am Bauch!','Hast du Fisch?','Ich beobachte dich.','Fünf Minuten streicheln, bitte.','Links hinterm Ohr. Ja, da.','Weiter. Wer hat gesagt, dass du aufhören darfst?','Das war genug. Nein, doch nicht.','Prrrrrr!','Meine Frisur!','Du darfst mich Majestät nennen.','Vorsicht, ich haare. Mit Absicht.'],
+build:['Schick. Wo liegt mein Kissen?','Das ist jetzt meins.','Gefällt mir. Mach weiter.']};
+const bags={},line=k=>{const b=bags[k]?.length?bags[k]:bags[k]=LINES[k].slice().sort(()=>Math.random()-.5);return b.pop()},who=(m,x)=>`<div class="who"><div>${elfi(m)}</div><q>${x}</q></div>`;
+const greet=()=>{const h=new Date().getHours();if($('veil').hidden&&!busy)mood('happy',line(h<5||h>21?'night':h<11?'morning':h<18?'day':'evening'),4200)};
 const LETTERS=[[10,'Ich hoffe, das Spiel macht dir Spaß.<br>Liebe Grüße an Dieter!'],[20,'Ich sehe, du bist richtig gut!<br>Soll ich noch etwas verbessern? Schreib mir auf Telegram :)'],[30,'Es freut mich, dass dir das Spiel gefällt. Mach weiter so!<br><br>Dein Sohn']];
 let em='',et=0,touched=Date.now();const faces={};
 const base=()=>!P.relax&&moves<6?'hide':'cool';
@@ -742,8 +763,7 @@ QUIZ.push([
 ['Hauptstadt von Eritrea','ASMARA','HARARE','LUSAKA','KIGALI',true],
 ['Fluss durch Florenz','ARNO','ADDA','EBRO','SAVE',true]
 ].map(x=>[x[0],...x]));
-// expert set: everything moves down one more step
-QUIZ.shift();
+// expert set: joins "Schwer" below
 QUIZ.push([
 ['Wer komponierte die Oper „Wozzeck“ (1925)?','Alban Berg','Arnold Schönberg','Anton Webern','Richard Strauss'],
 ['Was ist die Hauptstadt von Kirgisistan?','Bischkek','Duschanbe','Aschgabat','Taschkent'],
@@ -785,6 +805,7 @@ QUIZ.push([
 ['Währung in Albanien','LEK','LEU','LEW','SOM',true],
 ['Währung in Georgien','LARI','DRAM','LIRA','RIAL',true]
 ].map(x=>[x[0],...x]));
+QUIZ[2].push(...QUIZ.pop());
 const boxes=(w,on)=>`<div class="xw" aria-label="${w.length} Buchstaben">${[...w].map((l,i)=>`<span style="animation-delay:${i*.09}s" class="${on?'in':''}">${on?l:''}</span>`).join('')}</div>`;
 let quiz=null;
 const say=x=>{const a=x.split('|');return P.lang==='de'&&a[1]||a[0]};
@@ -878,7 +899,7 @@ function fit(){
 $('cells').innerHTML=Array.from({length:64},(_,i)=>{const r=Math.floor(i/N),c=i%N;return`<div class="c${(r+c)%2?' o':''}" style="left:calc(var(--s)*${c});top:calc(var(--s)*${r})"></div>`}).join('');
 function boot(d){
   try{const s=d?.P||JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lang:'de'}}catch{}
-  P.seen=P.seen.map(x=>x.replace(/^\d-/,''));if(P.run)resume(P.run);else begin(P.max);daily();recover();
+  P.seen=P.seen.map(x=>x.replace(/^\d-/,''));if(P.run)resume(P.run);else begin(P.max);daily();recover();setTimeout(greet,1300);
 
   setInterval(drawLives,1000);
   fit();const ro=new ResizeObserver(fit);ro.observe($('info'));addEventListener('resize',fit);document.fonts?.ready.then(fit);
