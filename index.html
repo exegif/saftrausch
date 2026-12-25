@@ -295,6 +295,7 @@ function hud(){
 function save(run=true){
   if(run)P.run={level,moves,used,goals:goals.map(q=>({...q})),score,rush,frost:[...frost],g:g.map(R=>R.map(p=>[p.k,p.s,p.hp]))};
   try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}
+  later();
 }
 function runs(){
   const out=[];
@@ -801,7 +802,44 @@ async function answer(b){
   await wait(1700);
   show(`<h2>${t(ok?'right':'wrong')}</h2><p class="q">${ok?'+'+PTS[d].toLocaleString(P.lang)+' '+t('pts'):t('ans')+': '+say(e[2])}</p><p>${t('total')}: ${P.total.toLocaleString(P.lang)}</p>${who(ok?'happy':'cool',line(ok?'right':'wrong'))}<div class="btns"><button class="main" data-a="next">${t('next')}</button><button data-a="cafe">Zum Café (★ ${avail()})</button></div>`);
 }
-const act={cafe,tip:()=>close(),play:()=>{if(P.run){close();check()}else begin(P.stars[level]?level+1:level)},quiz:askLevel,gift:()=>{sparkle(12);close();P.run?check():begin(P.max)},music:()=>{P.music=!P.music;save();menu()},go:()=>{close();check()},next:()=>begin(level+1),levels,retry:()=>begin(level),again:()=>quit(level),back:()=>P.run?menu():begin(P.max),
+// ---- automatic online backup: progress only, under a random number, no personal data
+const CLOUD='https://saftrausch-default-rtdb.europe-west1.firebasedatabase.app/saves/',cloudOn=()=>location.hostname==='exegif.github.io'||!!globalThis.CLOUDTEST;
+const tag=x=>{let h=2166136261;for(const c of x)h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+function saveCode(){
+  return btoa(JSON.stringify({v:1,m:P.max,s:Array.from({length:P.max},(_,i)=>P.stars[i+1]||0).join(''),t:P.total,r:P.streak,c:CAFE.filter(q=>q.id in P.cafe).map(q=>[q.id,P.cafe[q.id]]),i:[P.inv.pick,P.inv.bomb,P.inv.mix],l:P.msg,k:P.tips,q:P.seen.map(tag)}));
+}
+function readCode(x){
+  try{
+    const o=JSON.parse(atob(x)),n=(v,a,b)=>{if(!Number.isInteger(v)||v<a||v>b)throw 0;return v};
+    if(o.v!==1||!/^[0-3]+$/.test(o.s)||o.s.length!==n(o.m,1,9999))return null;
+    const stars={};[...o.s].forEach((d,i)=>{if(+d)stars[i+1]=+d});
+    const cafe={};for(const[id,c]of o.c)if(CAFE.some(q=>q.id===id))cafe[id]=n(c,0,2);
+    const list=a=>a.filter(Number.isInteger),old=new Set(o.q);
+    return{max:o.m,stars,cafe,total:n(o.t,0,1e12),streak:n(o.r,0,1e5),inv:{pick:n(o.i[0],0,1e5),bomb:n(o.i[1],0,1e5),mix:n(o.i[2],0,1e5)},msg:list(o.l),tips:list(o.k),seen:QUIZ.flat().map(q=>q[1]).filter(x=>old.has(tag(x)))};
+  }catch{return null}
+}
+let sent='',cloudT=0,sending=false;
+async function upload(){
+  clearTimeout(cloudT);cloudT=0;if(!cloudOn()||sending||P.max<2)return;const d=saveCode();if(d===sent)return;sending=true;
+  try{
+    if(!P.id){P.id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(KEY,JSON.stringify(P))}
+    const a=await fetch(CLOUD+P.id+'.json',{method:'PUT',keepalive:true,body:JSON.stringify({level:P.max,points:P.total,data:d,time:{'.sv':'timestamp'}})});if(a.ok)sent=d;
+  }catch{}
+  sending=false;
+}
+const later=()=>{if(cloudOn()&&!cloudT)cloudT=setTimeout(upload,8000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)upload()});addEventListener('online',later);
+// a private link ending in #s-<number> brings a saved game back
+let found=null;
+async function recover(){
+  const m=location.hash.match(/^#s-([0-9a-f]{32})$/);if(!m||!cloudOn())return;history.replaceState(null,'',location.pathname);if(m[1]===P.id)return;
+  try{const o=await(await fetch(CLOUD+m[1]+'.json',{cache:'no-store'})).json();found=o&&readCode(o.data)}catch{found=null}
+  if(!found)return show(`<h2>Nichts gefunden</h2><p>Bitte prüfe den Link und die Internetverbindung.</p><div class="btns"><button class="main" data-a="keep">${t('go')}</button></div>`);
+  found.id=m[1];
+  show(`<h2>Willkommen zurück!</h2>${who('happy','Da bist du ja! Wo ist mein Fisch?')}<p class="q">Level ${found.max}, ${found.total.toLocaleString('de')} Punkte</p><p>Der jetzige Spielstand auf diesem Gerät (Level ${P.max}) wird dadurch ersetzt.</p><div class="btns"><button class="main" data-a="apply">Ja, übernehmen</button><button data-a="keep">Nein, abbrechen</button></div>`);
+}
+addEventListener('hashchange',recover);
+const act={keep:()=>{found=null;close();P.run?check():begin(P.max)},apply:()=>{if(!found)return;Object.assign(P,found,{run:null,lives:FULL});found=null;save(false);sparkle(14);confetti();begin(P.max)},cafe,tip:()=>close(),play:()=>{if(P.run){close();check()}else begin(P.stars[level]?level+1:level)},quiz:askLevel,gift:()=>{sparkle(12);close();P.run?check():begin(P.max)},music:()=>{P.music=!P.music;save();menu()},go:()=>{close();check()},next:()=>begin(level+1),levels,retry:()=>begin(level),again:()=>quit(level),back:()=>P.run?menu():begin(P.max),
   relax:()=>{P.relax=!P.relax;if(!P.relax&&moves<1)moves=1;hud();save();menu()},sound:()=>{P.sound=!P.sound;save();menu();tone(523)}};
 $('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b)return build(b.dataset.b);if(b.dataset.o)return answer(b);if(b.dataset.d)return ask(+b.dataset.d);b.dataset.l?
 quit(+b.dataset.l):act[b.dataset.a]()};
@@ -837,7 +875,7 @@ function fit(){
 $('cells').innerHTML=Array.from({length:64},(_,i)=>{const r=Math.floor(i/N),c=i%N;return`<div class="c${(r+c)%2?' o':''}" style="left:calc(var(--s)*${c});top:calc(var(--s)*${r})"></div>`}).join('');
 function boot(d){
   try{const s=d?.P||JSON.parse(localStorage.getItem(KEY));if(s)P={...P,...s,lang:'de'}}catch{}
-  P.seen=P.seen.map(x=>x.replace(/^\d-/,''));if(P.run)resume(P.run);else begin(P.max);daily();
+  P.seen=P.seen.map(x=>x.replace(/^\d-/,''));if(P.run)resume(P.run);else begin(P.max);daily();recover();
 
   setInterval(drawLives,1000);
   fit();const ro=new ResizeObserver(fit);ro.observe($('info'));addEventListener('resize',fit);document.fonts?.ready.then(fit);
