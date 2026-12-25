@@ -156,7 +156,7 @@ de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschl
 const KEY='orchard-crate-1';
 let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},msg:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
 // ---- self-update: looks for a newer version on return, loads it only when a level starts
-const VERSION='da7db92535';let newer=false,looked=0;
+const VERSION='9a7e609903';let newer=false,looked=0;
 async function look(){
   if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
   try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
@@ -164,7 +164,7 @@ async function look(){
 document.addEventListener('visibilitychange',look);setInterval(look,900000);setTimeout(look,8000);
 let g=[],frost=[],L,level=1,moves=0,used=0,goals=[],score=0,rush=0,busy=false,sel=null,picking='',hintT,ac;
 const t=k=>T[P.lang][k];
-const RUSH=70,FULL=5,EVERY=10*60000;
+const RUSH=70,FULL=5,EVERY=2*60000;
 function refill(){
   const now=Date.now();if(P.since>now)P.since=now;
   while(P.lives<FULL&&now-P.since>=EVERY){P.lives++;P.since+=EVERY}
@@ -180,6 +180,8 @@ function drawLives(){
 const each=f=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)f(r,c)};
 const inb=(r,c)=>r>=0&&c>=0&&r<N&&c<N;
 const rnd=n=>Math.floor(Math.random()*n);
+// new fruit: now and then one that is still needed
+const drop=()=>{const W=goals.filter(q=>q.n&&q.k<6);return W.length&&!rnd(8)?W[rnd(W.length)].k:rnd(L.kinds)};
 
 // piece kinds: 0-5 fruit, 6 rainbow, 7 crate, 8 coconut, 9 hole, 10 honey
 const fixed=p=>p.k===7||p.k===9||p.k===10,combi=(x,y)=>(x.k===6&&y.k<7)||(y.k===6&&x.k<7)||!!(x.s&&y.s);
@@ -199,7 +201,7 @@ function def(n){
   if(type===5){nuts(n>15&&n<31?3:2);G.push({k:a,n:16})}
   if(type===6){const h=spots(4+Math.floor(hard/12),0);h.forEach(i=>B[i]={k:10});G.push({k:10,n:h.length},{k:a,n:18})}
   if(type===7){nuts(2);crates(8+Math.floor(hard/8));G.push({k:a,n:18})}
-  return{kinds,G,F,B,moves:type>3?[n<26?17:23,n<31?20:26,n<30?17:20,n<31?24:31][type-4]:(n<4?22:type>1?25:23)-(n>8?4:n>4?5:n>2?3:0)};
+  return{kinds,G,F,B,moves:(n>10?[0,n>30?5:3,5,n>30?2:0,n>30?7:0,n>31?4:0,0,n>20?4:0][type]:0)+(type>3?[n<26?17:23,n<31?20:26,n<30?17:20,n<31?24:31][type-4]:(n<4?22:type>1?25:23)-(n>8?4:n>4?5:n>2?3:0))};
 }// ---- sound: soft mallets and bells through a reverb, with a warm backing groove
 let dry,wet,mus,pad,hiss;
 function audio(){
@@ -396,7 +398,7 @@ async function clear(start,born=[],inert=[],step=0,nut=false){
   for(const b of born)g[Math.floor(b.i/N)][b.i%N]=make(b.k,b.s,Math.floor(b.i/N),b.i%N);
   for(let c=0;c<N;c++){
     const col=[],rows=[];for(let r=N-1;r>=0;r--){const p=g[r][c];if(p&&fixed(p))continue;rows.push(r);if(p)col.push(p)}
-    for(let n=1;col.length<rows.length;n++)col.push(make(rnd(L.kinds),'',-n,c));
+    for(let n=1;col.length<rows.length;n++)col.push(make(drop(),'',-n,c));
     rows.forEach((r,i)=>g[r][c]=col[i]);
   }
   $('pieces').offsetWidth;const was=new Map();each((r,c)=>was.set(g[r][c],+g[r][c].el.style.getPropertyValue('--y')));layout();await wait(260);
