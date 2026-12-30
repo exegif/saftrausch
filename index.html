@@ -184,7 +184,7 @@ de:{lang:'English',moves:'Züge',menu:'Menü',level:'Level',pick:'Frucht zerschl
 const KEY='orchard-crate-1';
 let P={lang:'de',sound:true,relax:false,max:1,stars:{},run:null,lives:5,since:0,music:true,streak:0,total:0,seen:[],gift:'',cafe:{},ans:{},tally:[0,0,0,0,0,0],msg:[],fb:[],tips:[],inv:{pick:2,bomb:1,mix:2}};
 // ---- self-update: looks for a newer version on return, loads it only when a level starts
-const VERSION='34c770ff88';let newer=false,looked=0;
+const VERSION='2299d74699';let newer=false,looked=0;
 async function look(){
   if(VERSION==='dev'||newer||document.hidden||Date.now()-looked<300000)return;looked=Date.now();
   try{const a=await fetch('./',{cache:'no-store'}),m=a.ok&&(await a.text()).match(/const VERSION='(\w+)'/);if(m&&m[1]!==VERSION)newer=true}catch{}
@@ -793,7 +793,7 @@ pet:['Schnurrr …','Nicht am Bauch!','Hast du Fisch?','Ich beobachte dich.','F�
 build:['Schick. Wo liegt mein Kissen?','Das ist jetzt meins.','Gefällt mir. Mach weiter.']};
 const bags={},line=k=>{const b=bags[k]?.length?bags[k]:bags[k]=LINES[k].slice().sort(()=>Math.random()-.5);return b.pop()},who=(m,x)=>`<div class="who"><div>${elfi(m)}</div><q>${x}</q></div>`;
 const greet=()=>{const h=new Date().getHours();if($('veil').hidden&&!busy)mood('happy',line(h<5||h>21?'night':h<11?'morning':h<18?'day':'evening'),4200)};
-const LETTERS=[[10,'Ich hoffe, das Spiel macht dir Spaß.<br>Liebe Grüße an Dieter!'],[20,'Ich sehe, du bist richtig gut!<br>Soll ich noch etwas verbessern? Schreib mir auf Telegram :)'],[30,'Es freut mich, dass dir das Spiel gefällt. Mach weiter so!<br><br>Dein Sohn']];
+const LETTERS=[[10,'Ich hoffe, das Spiel macht dir Spaß.<br>Liebe Grüße an Dieter!'],[20,'Ich sehe, du bist richtig gut!<br>Soll ich noch etwas verbessern? Schreib mir auf Telegram :)'],[30,'Es freut mich, dass dir das Spiel gefällt. Mach weiter so!<br><br>Dein Sohn'],[249,'Wow, du hast Level 250 erreicht!<br><br>Schreib mir bitte kurz auf Telegram, dass du bei 250 bist. Dann mache ich dir neue Fragen fürs Quiz.<br><br>Dein Sohn']];
 let em='',et=0,touched=Date.now();const faces={};
 const base=()=>!P.relax&&moves<6?'hide':'cool';
 function face(m){if(em===m)return;em=m;$('elfi').firstElementChild.innerHTML=faces[m]??=elfi(m)}
